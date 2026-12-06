@@ -1,0 +1,25 @@
+name: Actualizar lista
+on:
+  schedule:
+    - cron: '17 5 * * *'   # cada día a las 6:17 (hora peninsular en invierno)
+  workflow_dispatch:
+  push:
+    paths: ['build.py', '.github/workflows/actualizar.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar lista de TDTChannels
+        run: curl -fsSL -o tv.m3u8 https://www.tdtchannels.com/lists/tv.m3u8
+      - name: Ordenar
+        run: python3 build.py tv.m3u8 tdt_ordenada.m3u8
+      - name: Guardar si ha cambiado
+        run: |
+          rm -f tv.m3u8
+          git config user.name "actualizador"
+          git config user.email "actions@users.noreply.github.com"
+          git add tdt_ordenada.m3u8
+          git diff --cached --quiet || (git commit -m "Actualizar lista" && git push)
