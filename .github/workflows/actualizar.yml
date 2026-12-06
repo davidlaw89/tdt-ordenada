@@ -27,5 +27,6 @@ jobs:
           rm -f tv.m3u8 radio.m3u8 iorg.m3u freetv.m3u8 iorg_pt.m3u iorg_py.m3u
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
-          git add tdt_ordenada.m3u8
+          grep -v '^#EXTVLCOPT' tdt_ordenada.m3u8 | sed 's/ x-tvg-url="[^"]*"//' > tv.m3u
+          git add tdt_ordenada.m3u8 tv.m3u
           git diff --cached --quiet || (git commit -m "Actualizar lista" && git push)
