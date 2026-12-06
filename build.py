@@ -1,5 +1,5 @@
 """Fusiona TDTChannels (TV + radio), iptv-org España y Free-TV en una sola lista ordenada.
-Uso: python3 build.py tv.m3u8 radio.m3u8 iptvorg_es.m3u freetv.m3u8 salida.m3u8"""
+Uso: python3 build.py tv.m3u8 radio.m3u8 iorg_es.m3u freetv.m3u8 iorg_pt.m3u iorg_py.m3u salida.m3u8"""
 import re, sys, unicodedata
 
 def load(path):
@@ -33,16 +33,22 @@ def clean(n):
     n = re.sub(r'[ⓈⒼⓎ]', '', n)
     return re.sub(r'\s+', ' ', n).strip()
 
-tv, radio, iorg, ftv = (load(p) for p in sys.argv[1:5])
+tv, radio, iorg, ftv, iorg_pt, iorg_py = (load(p) for p in sys.argv[1:7])
 seen_n, seen_u = set(), set()
 
-def take(entries, skip_names=()):
+# Canales de pago: si aparecen en listas abiertas son retransmisiones no autorizadas, se descartan
+PAGO = re.compile(r'^(AXN|AMC|Cartoon Network|Cinecanal|Comedy Central|Discovery|Disney|E!|ESPN|FX\b|HGTV|History Latin|Investigation Discovery|'
+                  r'Lifetime|MTV Latin|Star (Channel|Comedy|Crime|Life|Movies)|Studio Universal|TCM|TNT|Tooncast|USA Network|Warner Channel|'
+                  r'Sport TV|DAZN|Eurosport|Nickelodeon|SIC Mulher|SIC Radical|El Gourmet|Telemundo Internacional|Tigo Sports|MCM|Sundance)', re.I)
+
+def take(entries, skip_names=(), by_name=True):
     res = []
     for e in entries:
         k = norm(e['n'])
-        if 'GEO CAT' in e['n'] or not e['u'] or e['u'] in seen_u or (k and k in seen_n): continue
+        if 'GEO CAT' in e['n'] or not e['u'] or e['u'] in seen_u or (by_name and k and k in seen_n): continue
         if re.match(r'https?://\d+\.\d+\.\d+\.\d+', e['u']) or 'youtube.com' in e['u'] or 'youtu.be' in e['u']: continue
         if any(s.lower() in e['n'].lower() for s in skip_names): continue
+        if PAGO.match(clean(e['n'])): continue
         seen_u.add(e['u']); seen_n.add(k); res.append(e)
     return res
 
@@ -116,10 +122,18 @@ for g, nombre in [('Radio_Populares','Radio generalistas'),('Radio_Deportivas','
     S[nombre] = take(grp(radio, g))
 
 # ---------- 4. Free-TV internacional ----------
-LATAM = ['Argentina','Mexico','Chile','Venezuela','Peru','Costa Rica','Paraguay','Dominican Republic','Uruguay','Colombia','Ecuador','Bolivia','Cuba']
+def primero(lista, claves):
+    return sorted(lista, key=lambda e: next((i for i, k in enumerate(claves) if ascii_low(clean(e['n'])).startswith(k)), 99))
+PT = ['rtp1','rtp 1','rtp2','rtp 2','rtp3','rtp noticias','sic','tvi','cnn portugal','porto canal','rtp memoria','rtp acores','rtp madeira','rtp africa','rtp mundo','artv']
+S['Portugal'] = take(primero(grp(ftv, 'Portugal') + iorg_pt, PT), skip_names=('Mana ', 'Mana 2', 'Trailers'), by_name=False)
+S['Portugal'] = [e for i, e in enumerate(S['Portugal']) if norm(e['n']) not in {norm(x['n']) for x in S['Portugal'][:i]}]
+PY = ['snt','telefuturo','unicanal','trece','latele','paravision','gen','npy','abc','a24','paraguay tv','america paraguay','tv camara','senado']
+S['Paraguay'] = take(primero(grp(ftv, 'Paraguay') + iorg_py, PY), by_name=False)
+S['Paraguay'] = [e for i, e in enumerate(S['Paraguay']) if norm(e['n']) not in {norm(x['n']) for x in S['Paraguay'][:i]}]
+LATAM = ['Argentina','Mexico','Chile','Venezuela','Peru','Costa Rica','Dominican Republic','Uruguay','Colombia','Ecuador','Bolivia','Cuba']
 S['Internacional Latinoamérica'] = take([e for c in LATAM for e in grp(ftv, c)])
 S['Internacional noticias'] = take(grp(ftv, 'News') + grp(ftv, 'Business'))
-EUR = ['UK','Ireland','France','Germany','Portugal','Andorra','Netherlands','Belgium','Switzerland','Austria']
+EUR = ['UK','Ireland','France','Germany','Andorra','Netherlands','Belgium','Switzerland','Austria']
 S['Internacional Europa'] += take([e for c in EUR for e in grp(ftv, c)] + grp(ftv, 'Italy')[:60])
 
 # Cadenas autonómicas principales al principio de su grupo
@@ -130,7 +144,7 @@ S['C. de Madrid'].sort(key=lambda e: 0 if any(k in ascii_low(e['n']) for k in PR
 ORDEN = (['Nacionales','Privadas nacionales','Andalucía','Series y cine RTVE','Cine y series','Entretenimiento','Documentales y cultura','Noticias','Deportes',
           'Infantiles','Música España','Más canales España'] + COMUNIDADES +
          ['Radio generalistas','Radio deportes','Radio música','Radio Andalucía','Radio infantil','Parlamento',
-          'Internacional Latinoamérica','Internacional noticias','Internacional Europa','Internacional América','Internacional Asia',
+          'Portugal','Paraguay','Internacional Latinoamérica','Internacional noticias','Internacional Europa','Internacional América','Internacional Asia',
           'Internacional África','Internacional Otros','Música internacional','Religiosos'])
 assert set(ORDEN) == set(S), set(S) ^ set(ORDEN)
 
@@ -146,5 +160,5 @@ for g in ORDEN:
         inf = inf.rsplit(',', 1)[0] + ',' + clean(e['n'])
         out += [inf] + e['extra'] + [e['u']]
     print(f'{g}: {len(S[g])}')
-open(sys.argv[5], 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+open(sys.argv[7], 'w', encoding='utf-8').write('\n'.join(out) + '\n')
 print('TOTAL', ch)
