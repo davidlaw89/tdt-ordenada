@@ -12,13 +12,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Descargar lista de TDTChannels
-        run: curl -fsSL -o tv.m3u8 https://www.tdtchannels.com/lists/tv.m3u8
-      - name: Ordenar
-        run: python3 build.py tv.m3u8 tdt_ordenada.m3u8
+      - name: Descargar listas
+        run: |
+          curl -fsSL -o tv.m3u8     https://www.tdtchannels.com/lists/tv.m3u8
+          curl -fsSL -o radio.m3u8  https://www.tdtchannels.com/lists/radio.m3u8
+          curl -fsSL -o iorg.m3u    https://iptv-org.github.io/iptv/countries/es.m3u
+          curl -fsSL -o freetv.m3u8 https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8
+      - name: Fusionar y ordenar
+        run: python3 build.py tv.m3u8 radio.m3u8 iorg.m3u freetv.m3u8 tdt_ordenada.m3u8
       - name: Guardar si ha cambiado
         run: |
-          rm -f tv.m3u8
+          rm -f tv.m3u8 radio.m3u8 iorg.m3u freetv.m3u8
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
           git add tdt_ordenada.m3u8
