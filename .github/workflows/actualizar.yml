@@ -18,11 +18,13 @@ jobs:
           curl -fsSL -o radio.m3u8  https://www.tdtchannels.com/lists/radio.m3u8
           curl -fsSL -o iorg.m3u    https://iptv-org.github.io/iptv/countries/es.m3u
           curl -fsSL -o freetv.m3u8 https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8
+          curl -fsSL -o iorg_pt.m3u https://iptv-org.github.io/iptv/countries/pt.m3u
+          curl -fsSL -o iorg_py.m3u https://iptv-org.github.io/iptv/countries/py.m3u
       - name: Fusionar y ordenar
-        run: python3 build.py tv.m3u8 radio.m3u8 iorg.m3u freetv.m3u8 tdt_ordenada.m3u8
+        run: python3 build.py tv.m3u8 radio.m3u8 iorg.m3u freetv.m3u8 iorg_pt.m3u iorg_py.m3u tdt_ordenada.m3u8
       - name: Guardar si ha cambiado
         run: |
-          rm -f tv.m3u8 radio.m3u8 iorg.m3u freetv.m3u8
+          rm -f tv.m3u8 radio.m3u8 iorg.m3u freetv.m3u8 iorg_pt.m3u iorg_py.m3u
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
           git add tdt_ordenada.m3u8
