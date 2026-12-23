@@ -199,7 +199,7 @@ https://ztnr.rtve.es/ztnr/2472039.m3u8
 https://ztnr.rtve.es/ztnr/16464388.m3u8
 #EXTINF:-1 tvg-chno="100" tvg-id="RTVE_SomosCine.TV" tvg-logo="https://graph.facebook.com/rtveplay/picture?width=200&height=200" group-title="Series y cine RTVE" tvg-name="Somos Cine (RTVE)",Somos Cine (RTVE)
 https://ztnr.rtve.es/ztnr/6909845.m3u8
-#EXTINF:-1 tvg-chno="101" tvg-id="RTVE_Cocina.TV" tvg-logo="https://graph.facebook.com/rtveplay/picture?width=200&height=200" group-title="Series y cine RTVE" tvg-name="Cocina (RTVE)",Cocina (RTVE)
+#EXTINF:-1 tvg-chno="101" tvg-id="Canal.Cocina.es" tvg-logo="https://graph.facebook.com/rtveplay/picture?width=200&height=200" group-title="Series y cine RTVE" tvg-name="Cocina (RTVE)",Cocina (RTVE)
 https://ztnr.rtve.es/ztnr/16656232.m3u8
 #EXTINF:-1 tvg-chno="102" tvg-id="RTVE_PopUp.TV" tvg-logo="https://graph.facebook.com/rtveplay/picture?width=200&height=200" group-title="Series y cine RTVE" tvg-name="Al cielo con ella (RTVE)",Al cielo con ella (RTVE)
 https://ztnr.rtve.es/ztnr/16862827.m3u8
@@ -212,7 +212,7 @@ https://jmp2.uk/plu-5f1acce7f17797000718f9be.m3u8
 #EXTINF:-1 tvg-chno="106" tvg-id="BBCDrama.uk@Spain" tvg-logo="https://i.imgur.com/HctHhLL.png" group-title="Cine y series",BBC Drama
 https://amg00793-amg00793c40-rakuten-es-5444.playouts.now.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-chno="107" tvg-id="Hollywood.es" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/HWD_logo.svg/960px-HWD_logo.svg.png" group-title="Cine y series",Canal Hollywood
-http://edge01.cdn.omxx.net/live/ru/ru/unit/hollywood_hd/index.m3u8
+http://edge02.cdn.omxx.net/live/ru/ru/unit/hollywood_hd/index.m3u8
 #EXTINF:-1 tvg-chno="108" tvg-id="Cine.Friki.es" tvg-logo="https://i.imgur.com/b3Ospym.png" group-title="Cine y series",Cine Friki
 https://d2mr4fu91mjx9m.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-rb0tx75ojbc5u/CineFriki_ES.m3u8
 #EXTINF:-1 tvg-chno="109" tvg-id="CineWestern.es@SD" tvg-logo="https://i.imgur.com/2UROzSc.png" group-title="Cine y series",Cine Western (Spain)
